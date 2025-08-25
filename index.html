@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passenger Booking PWA</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: Arial; max-width:400px; margin:20px auto; padding:20px; border:1px solid #ddd; border-radius:10px;}
+    h1,h2{text-align:center;}
+    label{display:block;margin:10px 0 5px;}
+    input, select, button{width:100%;padding:8px;margin-top:5px;box-sizing:border-box;}
+    button{background:#007bff;color:white;border:none;border-radius:5px;font-size:16px;cursor:pointer;margin-top:10px;}
+    button:hover{background:#0056b3;}
+    p{margin:10px 0;font-weight:bold;}
+    .disclaimer{font-weight:normal;font-size:0.9em;color:#555;text-align:center;margin-top:5px;}
+  </style>
+</head>
+<body>
+
+  <h1>Passenger Booking PWA</h1>
+
+  <h2>Booking Details</h2>
+
+  <label for="passengerName">Passenger Name</label>
+  <input type="text" id="passengerName" placeholder="Enter your name">
+
+  <label for="phone">Phone Number</label>
+  <input type="tel" id="phone" placeholder="Enter phone number">
+
+  <label for="pickup">Pickup Location</label>
+  <input type="text" id="pickup" placeholder="Enter pickup location">
+
+  <label for="destination">Destination</label>
+  <select id="destination">
+    <option value="KLIA T1">KLIA Terminal 1</option>
+    <option value="KLIA T2">KLIA Terminal 2</option>
+  </select>
+
+  <label for="service">Service Type</label>
+  <select id="service">
+    <option value="economy">Economy (RM60)</option>
+    <option value="6sitter">6 Sitter (RM75)</option>
+    <option value="plus">Plus (RM80)</option>
+    <option value="exec">Exec (RM185)</option>
+  </select>
+
+  <label for="payment">Payment Method</label>
+  <select id="payment">
+    <option value="cash">Cash</option>
+    <option value="card">Card</option>
+    <option value="online">Online Payment</option>
+  </select>
+
+  <button onclick="calculatePayment()">BOOK NOW</button>
+
+  <p id="totalPayment">Total Payment: RM 0.00</p>
+  <p class="disclaimer">Price does not include tolls and other additional charges.</p>
+
+  <script>
+    const servicePrices = {economy:60,'6sitter':75,plus:80,exec:185};
+
+    function isHighFare(){
+      const hour = new Date().getHours();
+      return (hour>=5 && hour<10) || (hour>=17 && hour<21);
+    }
+
+    function calculatePayment(){
+      const serviceType = document.getElementById("service").value;
+      const paymentMethod = document.getElementById("payment").value;
+      let basePrice = servicePrices[serviceType];
+      let hfMultiplier = isHighFare() ? 1.25 : 1;
+      let totalPayment = basePrice * hfMultiplier;
+      document.getElementById("totalPayment").innerText = 
+        "Total Payment: RM "+totalPayment.toFixed(2) + " ("+paymentMethod+")";
+    }
+  </script>
+
+  <script>
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.register('sw.js').then(()=>console.log('Service Worker Registered'));
+    }
+  </script>
+
+</body>
+</html>
