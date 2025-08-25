@@ -1,16 +1,23 @@
-const CACHE_NAME = "passenger-pwa-cache-v1";
-const urlsToCache = ["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png"];
+function calculateTotal() {
+  const serviceSelect = document.getElementById("service");
+  const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+  let basePrice = parseFloat(selectedOption.dataset.price);
 
-self.addEventListener("install", event=>{
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache=>cache.addAll(urlsToCache))
-  );
-});
+  const datetime = new Date(document.getElementById("datetime").value);
+  const hours = datetime.getHours();
 
-self.addEventListener("fetch", event=>{
-  event.respondWith(
-    caches.match(event.request).then(response=>{
-      return response || fetch(event.request);
-    })
-  );
-});
+  // High frequency times: HF 5am-10am & 5pm-9pm
+  let hfMultiplier = 1;
+  const hfArrow = document.getElementById("hfArrow");
+  if ((hours >= 5 && hours < 10) || (hours >= 17 && hours < 21)) {
+    hfMultiplier = 1.25;
+    hfArrow.style.display = "inline"; // arrow merah muncul
+  } else {
+    hfArrow.style.display = "none";   // sembunyi arrow
+  }
+
+  // Driver commission 15%
+  const total = basePrice * hfMultiplier * 1.15;
+
+  document.getElementById("total").innerText = `Total Price: RM ${total.toFixed(2)}`;
+}

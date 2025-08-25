@@ -1,86 +1,97 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Passenger Booking PWA</title>
-  <link rel="manifest" href="manifest.json">
-  <style>
-    body { font-family: Arial; max-width:400px; margin:20px auto; padding:20px; border:1px solid #ddd; border-radius:10px;}
-    h1,h2{text-align:center;}
-    label{display:block;margin:10px 0 5px;}
-    input, select, button{width:100%;padding:8px;margin-top:5px;box-sizing:border-box;}
-    button{background:#007bff;color:white;border:none;border-radius:5px;font-size:16px;cursor:pointer;margin-top:10px;}
-    button:hover{background:#0056b3;}
-    p{margin:10px 0;font-weight:bold;}
-    .disclaimer{font-weight:normal;font-size:0.9em;color:#555;text-align:center;margin-top:5px;}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passenger Booking PWA</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 480px; margin: 20px auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);}
+h1,h2 { text-align: center; }
+label { display:block; margin:10px 0 5px;}
+input, select { width:100%; padding:8px; box-sizing:border-box; margin-bottom:10px;}
+button { width:100%; padding:12px; background:#007bff; color:#fff; border:none; border-radius:5px; font-size:16px; cursor:pointer;}
+button:hover { background:#0056b3;}
+p { font-weight:bold; text-align:center; margin:10px 0;}
+.arrow-red { color:red; font-weight:bold; }
+</style>
 </head>
 <body>
 
-  <h1>Passenger Booking PWA</h1>
+<h1>Passenger Booking</h1>
 
-  <h2>Booking Details</h2>
+<h2>Booking Form</h2>
 
-  <label for="passengerName">Passenger Name</label>
-  <input type="text" id="passengerName" placeholder="Enter your name">
+<label for="pickup">Pick-up Location</label>
+<input type="text" id="pickup" placeholder="Enter pick-up location">
 
-  <label for="phone">Phone Number</label>
-  <input type="tel" id="phone" placeholder="Enter phone number">
+<label for="destination">Destination</label>
+<select id="destination">
+  <option value="">Select Destination</option>
+  <option value="KLIA Terminal 1">KLIA Terminal 1</option>
+  <option value="KLIA Terminal 2">KLIA Terminal 2</option>
+</select>
 
-  <label for="pickup">Pickup Location</label>
-  <input type="text" id="pickup" placeholder="Enter pickup location">
+<label for="service">Service Type</label>
+<select id="service">
+  <option value="">Select Service</option>
+  <option value="ekonomi">Ekonomi - RM60</option>
+  <option value="6sitter">6 Sitter - RM75</option>
+  <option value="plus">Plus - RM80</option>
+  <option value="exec">Exec - RM185</option>
+</select>
 
-  <label for="destination">Destination</label>
-  <select id="destination">
-    <option value="KLIA T1">KLIA Terminal 1</option>
-    <option value="KLIA T2">KLIA Terminal 2</option>
-  </select>
+<label for="datetime">Pick-up Date & Time</label>
+<input type="datetime-local" id="datetime">
 
-  <label for="service">Service Type</label>
-  <select id="service">
-    <option value="economy">Economy (RM60)</option>
-    <option value="6sitter">6 Sitter (RM75)</option>
-    <option value="plus">Plus (RM80)</option>
-    <option value="exec">Exec (RM185)</option>
-  </select>
+<label for="name">Full Name</label>
+<input type="text" id="name" placeholder="Enter your name">
 
-  <label for="payment">Payment Method</label>
-  <select id="payment">
-    <option value="cash">Cash</option>
-    <option value="card">Card</option>
-    <option value="online">Online Payment</option>
-  </select>
+<label for="phone">Phone Number</label>
+<input type="tel" id="phone" placeholder="Enter your phone number">
 
-  <button onclick="calculatePayment()">BOOK NOW</button>
+<label for="payment">Payment Method</label>
+<select id="payment">
+  <option value="cash">Cash</option>
+</select>
 
-  <p id="totalPayment">Total Payment: RM 0.00</p>
-  <p class="disclaimer">Price does not include tolls and other additional charges.</p>
+<p id="hfIndicator" class="arrow-red" style="display:none;">⬅ HF Time!</p>
 
-  <script>
-    const servicePrices = {economy:60,'6sitter':75,plus:80,exec:185};
+<button onclick="calculateTotal()">BOOKING NOW</button>
 
-    function isHighFare(){
-      const hour = new Date().getHours();
-      return (hour>=5 && hour<10) || (hour>=17 && hour<21);
-    }
+<p id="totalPrice">Total Price: RM 0.00</p>
+<p style="font-size:12px; text-align:center;">*Price does not include tolls or other charges</p>
 
-    function calculatePayment(){
-      const serviceType = document.getElementById("service").value;
-      const paymentMethod = document.getElementById("payment").value;
-      let basePrice = servicePrices[serviceType];
-      let hfMultiplier = isHighFare() ? 1.25 : 1;
-      let totalPayment = basePrice * hfMultiplier;
-      document.getElementById("totalPayment").innerText = 
-        "Total Payment: RM "+totalPayment.toFixed(2) + " ("+paymentMethod+")";
-    }
-  </script>
+<script>
+function calculateTotal() {
+  const service = document.getElementById('service').value;
+  const datetime = new Date(document.getElementById('datetime').value);
+  let basePrice = 0;
 
-  <script>
-    if('serviceWorker' in navigator){
-      navigator.serviceWorker.register('sw.js').then(()=>console.log('Service Worker Registered'));
-    }
-  </script>
+  switch(service){
+    case 'ekonomi': basePrice=60; break;
+    case '6sitter': basePrice=75; break;
+    case 'plus': basePrice=80; break;
+    case 'exec': basePrice=185; break;
+    default: basePrice=0;
+  }
+
+  // HF calculation
+  const hour = datetime.getHours();
+  const hfIndicator = document.getElementById('hfIndicator');
+  let hfMultiplier = 1;
+  if ((hour>=5 && hour<10) || (hour>=17 && hour<21)) {
+    hfMultiplier = 1.25;
+    hfIndicator.style.display='block';
+  } else {
+    hfIndicator.style.display='none';
+  }
+
+  // Commission 15%
+  const total = basePrice * hfMultiplier * 1.15;
+
+  document.getElementById('totalPrice').innerText = 'Total Price: RM ' + total.toFixed(2);
+}
+</script>
 
 </body>
 </html>
